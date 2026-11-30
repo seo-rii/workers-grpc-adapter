@@ -4,7 +4,7 @@ The full local gate runs real SDK packages, native grpc-js comparisons, workerd,
 
 ## Run the local gate
 
-Use a current Node.js 22 or later with **npm 11.4.1**, then run these commands from the repository root. `package.json` pins the package manager; CI installs it explicitly because the npm 10 bundled with Node 22 does not reproduce the fixture's scoped auth override.
+Use a current Node.js 22 or later with **npm 11.4.1**, then run these commands from the repository root. `package.json` pins the package manager; CI installs it explicitly because the npm 10 bundled with Node 22 does not reproduce the fixture's scoped auth override. `npm run fixtures:install` checks the running npm first and stops with the pinned version when its major version differs, instead of failing later inside `npm ci`.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
