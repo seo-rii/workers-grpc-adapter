@@ -6,10 +6,14 @@ const cp = require('node:child_process');
 const crypto = require('node:crypto');
 const { inspect } = require('./doctor.cjs');
 const { matchesFixtureLocks } = require('./fixture-lock-graph.cjs');
+const { assertPinnedNpm } = require('./npm-pin.cjs');
 const root = path.resolve(__dirname, '..');
 function npm(args, cwd = root) {
     cp.execFileSync('npm', args, { cwd, stdio: 'inherit' });
 }
+// Fail before fetching, packing or touching a lockfile.
+assertPinnedNpm(JSON.parse(fs.readFileSync(path.join(root, 'package.json'))).packageManager,
+    cp.execFileSync('npm', ['--version'], { cwd: root, encoding: 'utf8' }));
 fs.mkdirSync(path.join(root, 'artifacts'), { recursive: true });
 cp.execFileSync(process.execPath, ['vendor/fetch-upstream.cjs'], { cwd: root, stdio: 'inherit' });
 npm(['pack', '--pack-destination', 'artifacts']);
