@@ -86,6 +86,29 @@ test('SCOPE deadline bounds every call, never extends an earlier one, and expire
     } finally { c.close(); }
 });
 
+test('SCOPE cleanup calls need their own scope once the request scope is cancelled or expired', async () => {
+    for (const ended of ['cancelled', 'expired']) {
+        const c = client(), timeouts = [];
+        try {
+            await withFetch(async (_url, init) => { timeouts.push(init.headers.get('grpc-timeout')); return response(); }, async () => {
+                const scope = createCancellationScope(ended === 'expired' ? { deadline: Date.now() - 1 } : {});
+                if (ended === 'cancelled') scope.cancel();
+                // For example the Rollback an SDK or ORM sends after a failed Commit.
+                const stranded = await observe(unary(c, { text: 'rollback' }, callOptions(scope.gaxOptions())).promise);
+                assert.equal(stranded.error.code, ended === 'cancelled' ? grpc.status.CANCELLED : grpc.status.DEADLINE_EXCEEDED, ended);
+                assert.equal(timeouts.length, 0, `${ended}: the request scope lets no cleanup call reach Fetch`);
+                const cleanup = createCancellationScope({ deadline: Date.now() + 5000 });
+                const sent = await observe(unary(c, { text: 'rollback' }, callOptions(cleanup.gaxOptions())).promise);
+                assert.equal(sent.error, undefined, ended);
+                assert.equal(timeouts.length, 1);
+                assert.match(timeouts[0], /^\d+m$/);
+                assert.ok(Number(timeouts[0].slice(0, -1)) <= 5000, timeouts[0]);
+                scope.dispose();
+            });
+        } finally { c.close(); }
+    }
+});
+
 test('SCOPE options copy caller containers, keep parent identity, and reject conflicts and misuse', async () => {
     const scope = createCancellationScope();
     const headers = { 'x-extra': 'kept' }, retry = { retryCodes: [14] };

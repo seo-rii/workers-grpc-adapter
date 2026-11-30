@@ -509,6 +509,16 @@
       "file": "docs/sdk-cancellation.md",
       "ordinal": 3,
       "language": "ts",
+      "sha256": "e8b08f0e6c3334ed38650f1d5c7556eb75d8a9bd79fed4dba11e0725626eb13c",
+      "classification": "expected",
+      "category": "illustrative-code",
+      "reason": "Illustrative per-call options hook that gives a transaction Rollback its own cleanup scope, with an application-owned request scope; adapter behavior is verified by test/sdk-scope.test.cjs."
+    },
+    {
+      "id": "docs/sdk-cancellation.md#fence-4",
+      "file": "docs/sdk-cancellation.md",
+      "ordinal": 4,
+      "language": "ts",
       "sha256": "115c8864e097c15855dcef14fb7b578771738baa68de6067398225a9bec90713",
       "classification": "expected",
       "category": "illustrative-code",
